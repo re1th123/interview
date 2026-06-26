@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Composite quotient scoring formulas and weights for Interview Assistant. All weights must sum to 1.0 within each composite. This config is auditable for fairness.",
+
+  "notes": {
+    "data_gathering": "Minimum 2 completed candidate answers before any composite score can appear. Show 'Gathering data...' until then.",
+    "missing_inputs": "When inputs are unavailable, re-normalize remaining weights proportionally. If >50% of inputs missing, show 'Insufficient data for reliable scoring'.",
+    "display_precision": "Display scores as bands/ranges (e.g., '65-72') not single decimals - these are heuristic composites, not validated psychometric instruments.",
+    "visual_stability": "Visual signals require 30s stable availability before inclusion in composites to avoid jumpy scores from lighting/angle flicker."
+  },
+
+  "minimumAnswersForComposite": 2,
+  "visualStabilityDurationMs": 30000,
+  "debounceMs": 1500,
+  "interpretationDebounceMs": 5000,
+
+  "scoreBands": {
+    "veryLow": { "min": 0, "max": 25, "label": "Very Low", "color": "error" },
+    "low": { "min": 25, "max": 45, "label": "Low", "color": "warning" },
+    "moderate": { "min": 45, "max": 60, "label": "Moderate", "color": "primary" },
+    "moderateHigh": { "min": 60, "max": 75, "label": "Moderate-High", "color": "primary" },
+    "high": { "min": 75, "max": 90, "label": "High", "color": "success" },
+    "veryHigh": { "min": 90, "max": 100, "label": "Very High", "color": "success" }
+  },
+
+  "composites": {
+    "communicationQuotient": {
+      "key": "comm",
+      "label": "Communication Quotient",
+      "description": "Measures clarity, vocabulary range, and structured communication.",
+      "inputs": [
+        {
+          "source": "linguistic",
+          "field": "lexicalDiversity",
+          "weight": 0.30,
+          "reason": "Vocabulary range indicates communication sophistication"
+        },
+        {
+          "source": "linguistic",
+          "field": "logicalCoherence",
+          "weight": 0.30,
+          "reason": "Logical flow is core to clear communication"
+        },
+        {
+          "source": "linguistic",
+          "field": "specificityIndex",
+          "weight": 0.20,
+          "reason": "Specific details enhance message clarity"
+        },
+        {
+          "source": "vocal",
+          "field": "fillerWordRate",
+          "weight": 0.20,
+          "transform": "inverse",
+          "reason": "Lower filler rate indicates smoother delivery"
+        }
+      ],
+      "fallback_message": "Insufficient linguistic/vocal data for reliable scoring"
+    },
+
+    "eqIndex": {
+      "key": "eq",
+      "label": "EQ Index",
+      "description": "Measures emotional awareness and interpersonal sensitivity.",
+      "inputs": [
+        {
+          "source": "linguistic",
+          "field": "sentimentTrendStability",
+          "weight": 0.25,
+          "reason": "Stable sentiment suggests emotional regulation"
+        },
+        {
+          "source": "linguistic",
+          "field": "hedgingAssertiveRatio",
+          "subfield": "assertive",
+          "weight": 0.25,
+          "reason": "Balanced assertiveness indicates social awareness"
+        },
+        {
+          "source": "visual",
+          "field": "smileFrequency",
+          "weight": 0.25,
+          "optional": true,
+          "reason": "Appropriate smiling indicates interpersonal warmth"
+        },
+        {
+          "source": "vocal",
+          "field": "vocalStress",
+          "weight": 0.25,
+          "transform": "inverse_stress",
+          "reason": "Lower vocal stress suggests emotional composure"
+        }
+      ],
+      "fallback_message": "Insufficient data for reliable EQ scoring",
+      "renormalize_when_visual_missing": true
+    },
+
+    "aqComposureIndex": {
+      "key": "aq",
+      "label": "AQ / Composure Index",
+      "description": "Measures stress resilience and composure under pressure.",
+      "inputs": [
+        {
+          "source": "vocal",
+          "field": "vocalStress",
+          "weight": 0.40,
+          "transform": "inverse_stress",
+          "reason": "Primary indicator - low stress across questions shows composure"
+        },
+        {
+          "source": "vocal",
+          "field": "responseLatency",
+          "weight": 0.30,
+          "reason": "Consistent response timing indicates preparation and confidence"
+        },
+        {
+          "source": "vocal",
+          "field": "speechRateVariability",
+          "weight": 0.30,
+          "transform": "inverse",
+          "reason": "Stable speech rate suggests emotional steadiness"
+        }
+      ],
+      "fallback_message": "Insufficient vocal data for reliable AQ scoring"
+    },
+
+    "cqIndex": {
+      "key": "cq",
+      "label": "CQ Index",
+      "description": "Measures curiosity, engagement, and depth of response.",
+      "inputs": [
+        {
+          "source": "transcript",
+          "field": "questionAskingFrequency",
+          "weight": 0.30,
+          "reason": "Asking clarifying questions shows active engagement"
+        },
+        {
+          "source": "transcript",
+          "field": "answerElaborationDepth",
+          "weight": 0.40,
+          "reason": "Elaborate answers indicate thoughtfulness and engagement"
+        },
+        {
+          "source": "linguistic",
+          "field": "specificityIndex",
+          "weight": 0.30,
+          "reason": "Specific details show depth of thinking"
+        }
+      ],
+      "fallback_message": "Insufficient transcript data for reliable CQ scoring"
+    },
+
+    "confidenceIndex": {
+      "key": "conf",
+      "label": "Confidence Index",
+      "description": "Measures self-assurance across verbal and non-verbal channels.",
+      "inputs": [
+        {
+          "source": "linguistic",
+          "field": "hedgingAssertiveRatio",
+          "subfield": "assertive",
+          "weight": 0.35,
+          "reason": "Assertive language indicates conviction in statements"
+        },
+        {
+          "source": "vocal",
+          "field": "rmsEnergyMean",
+          "weight": 0.25,
+          "reason": "Consistent vocal energy projects confidence"
+        },
+        {
+          "source": "visual",
+          "field": "eyeContactPercentage",
+          "weight": 0.25,
+          "optional": true,
+          "reason": "Direct eye contact communicates confidence"
+        },
+        {
+          "source": "vocal",
+          "field": "vocalStress",
+          "weight": 0.15,
+          "transform": "inverse_stress",
+          "reason": "Lower stress contributes to confident presentation"
+        }
+      ],
+      "fallback_message": "Insufficient data for reliable confidence scoring",
+      "renormalize_when_visual_missing": true
+    },
+
+    "workQuotient": {
+      "key": "wq",
+      "label": "Work Quotient",
+      "description": "Measures ownership mindset, follow-through, results orientation, and consistency.",
+      "inputs": [
+        {
+          "source": "wq",
+          "field": "ownershipScore",
+          "weight": 0.30,
+          "reason": "First-person ownership phrasing suggests active accountability"
+        },
+        {
+          "source": "wq",
+          "field": "followThroughScore",
+          "weight": 0.25,
+          "reason": "Follow-through phrasing indicates completion and results-oriented mindset"
+        },
+        {
+          "source": "wq",
+          "field": "starResultQuantified",
+          "weight": 0.20,
+          "reason": "Quantified result completeness indicates performance focus"
+        },
+        {
+          "source": "wq",
+          "field": "specificityIndex",
+          "weight": 0.15,
+          "reason": "High specificity of description indicates deep involvement and reliability"
+        },
+        {
+          "source": "wq",
+          "field": "consistencyOfOwnership",
+          "weight": 0.10,
+          "reason": "Ownership consistency checks for contradiction alignment"
+        }
+      ],
+      "fallback_message": "Insufficient data for reliable Work Quotient scoring"
+    },
+
+    "iqProxy": {
+      "key": "iq_proxy",
+      "label": "IQ Proxy",
+      "description": "Heuristic measure of observable reasoning patterns in this interview context. NOTE: This is NOT a claim about general intelligence or a validated psychometric measure — it reflects argument structure, causal reasoning, and systematic problem decomposition within interview responses only.",
+      "inputs": [
+        {
+          "source": "iq_proxy",
+          "field": "logicalCoherence",
+          "weight": 0.30,
+          "reason": "Logical coherence is the primary indicator of structured reasoning"
+        },
+        {
+          "source": "iq_proxy",
+          "field": "specificityIndex",
+          "weight": 0.15,
+          "reason": "Specificity indicates depth and precision of thinking"
+        },
+        {
+          "source": "iq_proxy",
+          "field": "onTopicRatio",
+          "weight": 0.15,
+          "reason": "Staying on-topic reflects focused analytical thinking"
+        },
+        {
+          "source": "iq_proxy",
+          "field": "responseLatencyStability",
+          "weight": 0.10,
+          "reason": "Stable response latency suggests consistent cognitive processing"
+        },
+        {
+          "source": "iq_proxy",
+          "field": "problemSolvingStructure",
+          "weight": 0.30,
+          "reason": "Direct measure of argument structure, causal reasoning, and systematic decomposition"
+        }
+      ],
+      "fallback_message": "Insufficient data for reliable IQ Proxy scoring",
+      "disclaimer": "IQ Proxy is a heuristic label for observable reasoning patterns in a specific interview context, NOT a claim about general intelligence or a validated psychometric measure."
+    },
+
+    "overallFitScore": {
+      "key": "overall",
+      "label": "Overall Fit Score",
+      "description": "Composite score combining JD fit with behavioral quotients.",
+      "inputs": [
+        {
+          "source": "jdFit",
+          "field": "skillMatchPercentage",
+          "weight": 0.40,
+          "reason": "Skills matching to JD is the primary hiring criterion"
+        },
+        {
+          "source": "composite",
+          "field": "communicationQuotient",
+          "weight": 0.10,
+          "reason": "Communication is essential for most roles"
+        },
+        {
+          "source": "composite",
+          "field": "eqIndex",
+          "weight": 0.08,
+          "reason": "EQ important for team collaboration"
+        },
+        {
+          "source": "composite",
+          "field": "aqComposureIndex",
+          "weight": 0.08,
+          "reason": "Composure indicates ability to handle pressure"
+        },
+        {
+          "source": "composite",
+          "field": "cqIndex",
+          "weight": 0.07,
+          "reason": "Curiosity indicates growth potential"
+        },
+        {
+          "source": "composite",
+          "field": "confidenceIndex",
+          "weight": 0.07,
+          "reason": "Confidence contributes to leadership presence"
+        },
+        {
+          "source": "composite",
+          "field": "workQuotient",
+          "weight": 0.10,
+          "reason": "Work ethic and ownership are critical for reliable delivery"
+        },
+        {
+          "source": "composite",
+          "field": "iqProxy",
+          "weight": 0.10,
+          "reason": "Reasoning quality indicates problem-solving capability"
+        }
+      ],
+      "fallback_message": "Insufficient data for Overall Fit Score",
+      "renormalize_when_composites_missing": true
+    }
+  },
+
+  "validation": {
+    "weightSumTolerance": 0.001,
+    "onInvalidWeights": "fail_loud",
+    "logLevel": "error"
+  }
+}

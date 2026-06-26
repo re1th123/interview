@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Language Personality Signal scoring configurations for Interview Assistant.",
+  
+  "developer_notes": {
+    "framing_compliance": "These represent observable communication patterns in this specific interview, NOT stable traits or validated psychometric OCEAN measures. Tooltips, section headers, and summaries must persistently reflect this. Drifting towards personality terms is a bug.",
+    "overall_fit_score_exclusion": "CRITICAL DESIGN DECISION: Do NOT add these signals to the Overall Fit Score formula. Because they are context-dependent communication signals rather than validated behavioral/skill matches, they are not suitable inputs for hiring/no-hire decisions. Keep them purely as observational context."
+  },
+
+  "minimumAnswersForSignals": 2,
+
+  "scoreBands": {
+    "low": { "min": 0, "max": 40, "label": "Low signal strength", "color": "neutral" },
+    "moderate": { "min": 40, "max": 70, "label": "Moderate signal strength", "color": "amber" },
+    "high": { "min": 70, "max": 100, "label": "High signal strength", "color": "green" }
+  },
+
+  "signals": {
+    "curiosityExploration": {
+      "key": "curiosity_exploration",
+      "label": "Curiosity & Exploration signals",
+      "description": "Tendency to explore beyond the surface of questions in this interview. Based on language patterns in this interview only — not a personality assessment.",
+      "inputs": [
+        { "source": "composite", "field": "cqIndex", "weight": 0.40 },
+        { "source": "transcript", "field": "questionAskingFrequency", "weight": 0.30 },
+        { "source": "linguistic", "field": "elaborationDepthScore", "weight": 0.30 }
+      ],
+      "fallback_message": "Insufficient data for reliable Curiosity & Exploration scoring"
+    },
+    "structureReliability": {
+      "key": "structure_reliability",
+      "label": "Structure & Reliability signals",
+      "description": "Tendency toward organized, complete, accountable communication in this interview. Based on language patterns in this interview only — not a personality assessment.",
+      "inputs": [
+        { "source": "composite", "field": "workQuotient", "weight": 0.35 },
+        { "source": "linguistic", "field": "starPercentage", "weight": 0.25 },
+        { "source": "linguistic", "field": "onTopicRatio", "weight": 0.25 },
+        { "source": "linguistic", "field": "grammarScore", "weight": 0.15 }
+      ],
+      "fallback_message": "Insufficient data for reliable Structure & Reliability scoring"
+    },
+    "energyEngagement": {
+      "key": "energy_engagement",
+      "label": "Energy & Engagement signals",
+      "description": "Observable energy and engagement level in this interview's communication style. Based on language patterns in this interview only — not a personality assessment.",
+      "inputs": [
+        { "source": "vocal", "field": "enthusiasmScore", "weight": 0.35 },
+        { "source": "vocal", "field": "speechRateRelative", "weight": 0.25 },
+        { "source": "vocal", "field": "vocalEnergyConsistency", "weight": 0.25 },
+        { "source": "visual", "field": "smileFrequency", "weight": 0.15, "optional": true }
+      ],
+      "fallback_message": "Insufficient data for reliable Energy & Engagement scoring",
+      "renormalize_when_visual_missing": true
+    },
+    "collaborativeEmpathetic": {
+      "key": "collaborative_empathetic",
+      "label": "Collaborative & Empathetic language signals",
+      "description": "Collaborative and interpersonally warm communication patterns in this interview. Based on language patterns in this interview only — not a personality assessment. Hedging ratio rewards balanced/moderate hedging.",
+      "inputs": [
+        { "source": "linguistic", "field": "sentimentStability", "weight": 0.30 },
+        { "source": "linguistic", "field": "collaborativeFramingScore", "weight": 0.40 },
+        { "source": "linguistic", "field": "hedgingRatio", "weight": 0.30 }
+      ],
+      "fallback_message": "Insufficient data for reliable Collaborative & Empathetic scoring"
+    },
+    "composureStability": {
+      "key": "composure_stability",
+      "label": "Composure & Stability signals",
+      "description": "Observable composure and stability patterns under interview pressure. Based on language patterns in this interview only — not a personality assessment.",
+      "inputs": [
+        { "source": "composite", "field": "aqComposureIndex", "weight": 0.40 },
+        { "source": "vocal", "field": "vocalStress", "weight": 0.30 },
+        { "source": "vocal", "field": "segmentedFillerRate", "weight": 0.30 }
+      ],
+      "fallback_message": "Insufficient data for reliable Composure & Stability scoring"
+    }
+  }
+}

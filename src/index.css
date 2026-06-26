@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Re-themed Primary scale as Indigo */
+  --color-primary-50: #f5f3ff;
+  --color-primary-100: #ede9fe;
+  --color-primary-200: #ddd6fe;
+  --color-primary-300: #c084fc;
+  --color-primary-400: #818cf8;
+  --color-primary-500: #6366f1;
+  --color-primary-600: #4f46e5;
+  --color-primary-700: #4338ca;
+  --color-primary-800: #3730a3;
+  --color-primary-900: #312e81;
+  --color-primary-950: #1e1b4b;
+
+  /* Re-themed Secondary scale as Calming Teal */
+  --color-secondary-50: #ecfeff;
+  --color-secondary-100: #cffafe;
+  --color-secondary-200: #a5f3fc;
+  --color-secondary-300: #67e8f9;
+  --color-secondary-400: #22d3ee;
+  --color-secondary-500: #06b6d4;
+  --color-secondary-600: #0891b2;
+  --color-secondary-700: #0369a1;
+  --color-secondary-800: #075985;
+  --color-secondary-900: #0c4a6e;
+  --color-secondary-950: #082f49;
+
+  /* Accent scale remains Warm Amber */
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+  --color-accent-700: #b45309;
+  --color-accent-800: #92400e;
+  --color-accent-900: #78350f;
+  --color-accent-950: #451a03;
+
+  /* Re-themed Surface scale as Dark Slate */
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-200: #e2e8f0;
+  --color-surface-300: #cbd5e1;
+  --color-surface-400: #94a3b8;
+  --color-surface-500: #64748b;
+  --color-surface-600: #475569;
+  --color-surface-700: #334155;
+  --color-surface-800: #1e293b;
+  --color-surface-900: #0f172a;
+  --color-surface-950: #020617;
+
+  /* Semantic Colors */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+
+  /* Cockpit Theme Overhaul (Slate-Indigo) */
+  --color-cockpit-bg: #080c14;
+  --color-cockpit-surface: #0f1726;
+  --color-cockpit-surface-raised: #152033;
+  --color-cockpit-surface-hover: #1e2c45;
+  --color-cockpit-border: #1e293b;
+  --color-cockpit-border-subtle: #131b2e;
+  --color-cockpit-label: #64748b;
+  --color-cockpit-text: #f8fafc;
+  --color-cockpit-text-muted: #94a3b8;
+  --color-cockpit-dim: #475569;
+  --color-cockpit-gauge-track: #151e2e;
+  --color-cockpit-pulse: #4f46e5;
+  --color-cockpit-pulse-dim: #3730a3;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-cockpit-bg);
+    color: var(--color-cockpit-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .gauge-circle {
+    transition: stroke-dashoffset 0.8s ease-in-out;
+  }
+
+  .metric-value {
+    transition: all 0.5s ease-in-out;
+  }
+
+  .section-skeleton {
+    @apply animate-pulse bg-cockpit-surface-raised rounded-lg;
+  }
+
+  .disabled-overlay {
+    @apply relative pointer-events-none select-none;
+  }
+
+  .disabled-overlay::after {
+    content: '';
+    @apply absolute inset-0 bg-cockpit-surface/70 rounded-lg;
+  }
+
+  .mirror {
+    transform: scaleX(-1);
+  }
+
+  /* Live cockpit signature element */
+  .live-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .live-indicator::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-success);
+    box-shadow: 0 0 6px var(--color-success);
+    animation: livePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* ─── MetricCard freshness pulse ─── */
+  @keyframes cardFreshPulse {
+    0%   { opacity: 1;   border-color: rgba(79, 70, 229, 0.7); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18); }
+    55%  { opacity: 0.7; border-color: rgba(79, 70, 229, 0.3); box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.08); }
+    100% { opacity: 0;   border-color: transparent;             box-shadow: none; }
+  }
+
+  .card-fresh-ring {
+    animation: cardFreshPulse 1.6s ease-out forwards;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5rem; /* matches rounded-lg */
+    border: 1px solid rgba(79, 70, 229, 0.7);
+  }
+
+  /* ─── DrillDownPanel slide-in ─── */
+  @keyframes slideInFromRight {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+
+  .drill-down-panel {
+    animation: slideInFromRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  /* ─── Domain pulse dot ─── */
+  @keyframes domainDotPulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.5; }
+    50%       { transform: scale(1.2); opacity: 1; }
+  }
+
+  .domain-dot-live {
+    animation: domainDotPulse 1.8s ease-in-out infinite;
+  }
+
+  /* ─── Tab active indicator glide ─── */
+  .tab-active-bar {
+    transition: width 0.2s ease, transform 0.2s ease;
+  }
+
+  /* Responsive hover state for standard card elements */
+  .interactive-card {
+    @apply border border-cockpit-border bg-cockpit-surface transition-all duration-200 hover:border-slate-700 hover:-translate-y-0.5;
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .gauge-circle {
+      transition: none;
+    }
+    .metric-value {
+      transition: none;
+    }
+    .live-indicator::before {
+      animation: none;
+      opacity: 1;
+    }
+    .card-fresh-ring {
+      animation: none;
+    }
+    .drill-down-panel {
+      animation: none;
+    }
+    .domain-dot-live {
+      animation: none;
+      opacity: 1;
+    }
+  }
+}
